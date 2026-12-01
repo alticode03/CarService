@@ -27,12 +27,12 @@ import javax.swing.text.BadLocationException;
 import javax.swing.text.DocumentFilter;
 
 public class Customer extends javax.swing.JFrame {
-    
+    private TimeNow tn = new TimeNow();
      private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(Customer.class.getName());
 
     // ===== Tambahan logika (di luar kode otomatis NetBeans) =====
     // Nama class form ini sama dengan class DAO, jadi DAO dipanggil dengan nama lengkap.
-    private koneksijdbc.Customer dao;
+    private koneksidbc.Customer dao;
     private boolean koneksiOk = false;
 
     /** null = mode tambah, berisi ID = mode ubah */
@@ -55,26 +55,28 @@ public class Customer extends javax.swing.JFrame {
         jPanel1 = new javax.swing.JPanel();
         label2 = new java.awt.Label();
         jPanel2 = new javax.swing.JPanel();
-        jButton4 = new javax.swing.JButton();
-        jButton3 = new javax.swing.JButton();
-        jButton2 = new javax.swing.JButton();
-        jButton1 = new javax.swing.JButton();
+        Button_Riwayat = new javax.swing.JButton();
+        Button_ProdukJasa = new javax.swing.JButton();
+        Button_Transaksi = new javax.swing.JButton();
+        Button_Customer = new javax.swing.JButton();
         label3 = new java.awt.Label();
         jPanel3 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
+        InputTeks_NamaLengkap = new javax.swing.JTextField();
         jLabel3 = new javax.swing.JLabel();
-        jTextField2 = new javax.swing.JTextField();
+        InputTeks_NomorHPWA = new javax.swing.JTextField();
         jLabel4 = new javax.swing.JLabel();
-        jTextField3 = new javax.swing.JTextField();
-        jButton5 = new javax.swing.JButton();
-        jButton6 = new javax.swing.JButton();
+        InputTeks_Alamat = new javax.swing.JTextField();
+        Button_Simpan = new javax.swing.JButton();
+        Button_Batal = new javax.swing.JButton();
         jPanel4 = new javax.swing.JPanel();
         jLabel5 = new javax.swing.JLabel();
-        jTextField4 = new javax.swing.JTextField();
+        InputTeks_SearchingCustomer = new javax.swing.JTextField();
         jScrollPane1 = new javax.swing.JScrollPane();
         jTable1 = new javax.swing.JTable();
+        TanggaL = new javax.swing.JLabel();
+        Waktu = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setFont(new java.awt.Font("Agency FB", 0, 18)); // NOI18N
@@ -84,22 +86,22 @@ public class Customer extends javax.swing.JFrame {
         label2.setFont(new java.awt.Font("Lucida Handwriting", 0, 18)); // NOI18N
         label2.setText("Car Service");
 
-        jButton4.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        jButton4.setText("Riwayat Transaksi");
-        jButton4.addActionListener(this::jButton4ActionPerformed);
+        Button_Riwayat.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        Button_Riwayat.setText("Riwayat Transaksi");
+        Button_Riwayat.addActionListener(this::Button_RiwayatActionPerformed);
 
-        jButton3.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        jButton3.setText("Produk & Jasa");
-        jButton3.addActionListener(this::jButton3ActionPerformed);
+        Button_ProdukJasa.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        Button_ProdukJasa.setText("Produk & Jasa");
+        Button_ProdukJasa.addActionListener(this::Button_ProdukJasaActionPerformed);
 
-        jButton2.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        jButton2.setText("Transaksi Service");
-        jButton2.addActionListener(this::jButton2ActionPerformed);
+        Button_Transaksi.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        Button_Transaksi.setText("Transaksi Service");
+        Button_Transaksi.addActionListener(this::Button_TransaksiActionPerformed);
 
-        jButton1.setBackground(new java.awt.Color(204, 204, 255));
-        jButton1.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        jButton1.setText("Customer");
-        jButton1.addActionListener(this::jButton1ActionPerformed);
+        Button_Customer.setBackground(new java.awt.Color(204, 204, 255));
+        Button_Customer.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        Button_Customer.setText("Customer");
+        Button_Customer.addActionListener(this::Button_CustomerActionPerformed);
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
@@ -108,23 +110,23 @@ public class Customer extends javax.swing.JFrame {
             .addGroup(jPanel2Layout.createSequentialGroup()
                 .addGap(17, 17, 17)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addComponent(jButton3, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jButton2, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jButton4, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jButton1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addComponent(Button_ProdukJasa, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(Button_Transaksi, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(Button_Riwayat, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(Button_Customer, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addContainerGap(16, Short.MAX_VALUE))
         );
         jPanel2Layout.setVerticalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
                 .addGap(21, 21, 21)
-                .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(Button_Transaksi, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(Button_Customer, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jButton3, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(Button_ProdukJasa, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jButton4, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(Button_Riwayat, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(63, Short.MAX_VALUE))
         );
 
@@ -162,20 +164,21 @@ public class Customer extends javax.swing.JFrame {
 
         jLabel2.setText("Nama Lengkap");
 
-        jTextField1.addActionListener(this::jTextField1ActionPerformed);
+        InputTeks_NamaLengkap.addActionListener(this::InputTeks_NamaLengkapActionPerformed);
 
         jLabel3.setText("Nomor HP/Whatsapp");
 
-        jTextField2.addActionListener(this::jTextField2ActionPerformed);
+        InputTeks_NomorHPWA.addActionListener(this::InputTeks_NomorHPWAActionPerformed);
 
         jLabel4.setText("Alamat (Opsional)");
 
-        jTextField3.addActionListener(this::jTextField3ActionPerformed);
+        InputTeks_Alamat.addActionListener(this::InputTeks_AlamatActionPerformed);
 
-        jButton5.setBackground(new java.awt.Color(204, 204, 255));
-        jButton5.setText("Simpan");
+        Button_Simpan.setBackground(new java.awt.Color(204, 204, 255));
+        Button_Simpan.setText("Simpan");
+        Button_Simpan.addActionListener(this::Button_SimpanActionPerformed);
 
-        jButton6.setText("Batal");
+        Button_Batal.setText("Batal");
 
         javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
         jPanel3.setLayout(jPanel3Layout);
@@ -189,21 +192,21 @@ public class Customer extends javax.swing.JFrame {
                         .addGap(6, 6, 6)
                         .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                             .addGroup(jPanel3Layout.createSequentialGroup()
-                                .addComponent(jButton5, javax.swing.GroupLayout.PREFERRED_SIZE, 332, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(Button_Simpan, javax.swing.GroupLayout.PREFERRED_SIZE, 332, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addGap(18, 18, 18)
-                                .addComponent(jButton6, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                                .addComponent(Button_Batal, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                             .addGroup(jPanel3Layout.createSequentialGroup()
                                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                     .addComponent(jLabel2)
-                                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 264, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                    .addComponent(InputTeks_NamaLengkap, javax.swing.GroupLayout.PREFERRED_SIZE, 264, javax.swing.GroupLayout.PREFERRED_SIZE))
                                 .addGap(33, 33, 33)
                                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                     .addComponent(jLabel3)
-                                    .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, 157, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                                    .addComponent(InputTeks_NomorHPWA, javax.swing.GroupLayout.PREFERRED_SIZE, 157, javax.swing.GroupLayout.PREFERRED_SIZE))))
                         .addGap(37, 37, 37)
                         .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jLabel4)
-                            .addComponent(jTextField3, javax.swing.GroupLayout.PREFERRED_SIZE, 444, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                            .addComponent(InputTeks_Alamat, javax.swing.GroupLayout.PREFERRED_SIZE, 444, javax.swing.GroupLayout.PREFERRED_SIZE))))
                 .addContainerGap(25, Short.MAX_VALUE))
         );
         jPanel3Layout.setVerticalGroup(
@@ -219,13 +222,13 @@ public class Customer extends javax.swing.JFrame {
                         .addComponent(jLabel4)))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jTextField3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(InputTeks_NamaLengkap, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(InputTeks_NomorHPWA, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(InputTeks_Alamat, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jButton5)
-                    .addComponent(jButton6))
+                    .addComponent(Button_Simpan)
+                    .addComponent(Button_Batal))
                 .addContainerGap(24, Short.MAX_VALUE))
         );
 
@@ -256,7 +259,7 @@ public class Customer extends javax.swing.JFrame {
                 .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel4Layout.createSequentialGroup()
                         .addGap(0, 0, Short.MAX_VALUE)
-                        .addComponent(jTextField4, javax.swing.GroupLayout.PREFERRED_SIZE, 310, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(InputTeks_SearchingCustomer, javax.swing.GroupLayout.PREFERRED_SIZE, 310, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(0, 0, Short.MAX_VALUE))
                     .addGroup(jPanel4Layout.createSequentialGroup()
                         .addComponent(jLabel5)
@@ -270,11 +273,17 @@ public class Customer extends javax.swing.JFrame {
                 .addContainerGap()
                 .addComponent(jLabel5)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jTextField4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(InputTeks_SearchingCustomer, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(31, 31, 31)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 358, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(17, Short.MAX_VALUE))
         );
+
+        TanggaL.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        TanggaL.setText("Senin, 01-12-2026");
+
+        Waktu.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        Waktu.setText("00:00:00");
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -284,7 +293,13 @@ public class Customer extends javax.swing.JFrame {
                 .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(42, 42, 42)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addComponent(label3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(label3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(Waktu, javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(TanggaL, javax.swing.GroupLayout.Alignment.TRAILING))
+                        .addGap(3, 3, 3))
                     .addComponent(jPanel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(jPanel4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addGap(0, 62, Short.MAX_VALUE))
@@ -293,8 +308,15 @@ public class Customer extends javax.swing.JFrame {
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addGroup(layout.createSequentialGroup()
-                .addGap(19, 19, 19)
-                .addComponent(label3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                        .addContainerGap(37, Short.MAX_VALUE)
+                        .addComponent(Waktu))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(19, 19, 19)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(TanggaL)
+                            .addComponent(label3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
@@ -305,33 +327,37 @@ public class Customer extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+    private void Button_CustomerActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_Button_CustomerActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jButton1ActionPerformed
+    }//GEN-LAST:event_Button_CustomerActionPerformed
 
-    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
+    private void Button_TransaksiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_Button_TransaksiActionPerformed
         halamanBelumDibuat("Transaksi Service");
-    }//GEN-LAST:event_jButton2ActionPerformed
+    }//GEN-LAST:event_Button_TransaksiActionPerformed
 
-    private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
+    private void Button_ProdukJasaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_Button_ProdukJasaActionPerformed
        halamanBelumDibuat("Produk & Jasa");
-    }//GEN-LAST:event_jButton3ActionPerformed
+    }//GEN-LAST:event_Button_ProdukJasaActionPerformed
 
-    private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
+    private void Button_RiwayatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_Button_RiwayatActionPerformed
         halamanBelumDibuat("Riwayat Transaksi");
-    }//GEN-LAST:event_jButton4ActionPerformed
+    }//GEN-LAST:event_Button_RiwayatActionPerformed
 
-    private void jTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField1ActionPerformed
-         jTextField2.requestFocus(); 
-    }//GEN-LAST:event_jTextField1ActionPerformed
+    private void InputTeks_NamaLengkapActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_InputTeks_NamaLengkapActionPerformed
+         InputTeks_NomorHPWA.requestFocus(); 
+    }//GEN-LAST:event_InputTeks_NamaLengkapActionPerformed
 
-    private void jTextField2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField2ActionPerformed
-         jTextField3.requestFocus();
-    }//GEN-LAST:event_jTextField2ActionPerformed
+    private void InputTeks_NomorHPWAActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_InputTeks_NomorHPWAActionPerformed
+         InputTeks_Alamat.requestFocus();
+    }//GEN-LAST:event_InputTeks_NomorHPWAActionPerformed
 
-    private void jTextField3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField3ActionPerformed
+    private void InputTeks_AlamatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_InputTeks_AlamatActionPerformed
         simpan();
-    }//GEN-LAST:event_jTextField3ActionPerformed
+    }//GEN-LAST:event_InputTeks_AlamatActionPerformed
+
+    private void Button_SimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_Button_SimpanActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_Button_SimpanActionPerformed
 
     /**
      * @param args the command line arguments
@@ -340,10 +366,12 @@ public class Customer extends javax.swing.JFrame {
      private void initLogika() {
         setTitle("Car Service - Data Customer");
         setLocationRelativeTo(null);
+        
+        this.tn.startClock(this.TanggaL, this.Waktu);
 
         // DAO dibuat sekali per form
         try {
-            dao = new koneksijdbc.Customer();
+            dao = new koneksidbc.Customer();
             koneksiOk = dao.st != null;
         } catch (Exception e) {
             koneksiOk = false;
@@ -364,7 +392,7 @@ public class Customer extends javax.swing.JFrame {
         
         // Kolom HP: hanya angka, maksimal 13 digit (huruf/simbol otomatis ditolak)
         
-        ((AbstractDocument) jTextField2.getDocument()).setDocumentFilter(new DocumentFilter() {
+        ((AbstractDocument) InputTeks_NomorHPWA.getDocument()).setDocumentFilter(new DocumentFilter() {
             @Override
             public void replace(FilterBypass fb, int offset, int length,
                                 String text, AttributeSet attrs) throws BadLocationException {
@@ -387,16 +415,16 @@ public class Customer extends javax.swing.JFrame {
         });
 
         // Kolom Cari: mencari otomatis saat mengetik (ID / nama / no HP)
-        jTextField4.setToolTipText("Cari berdasarkan ID, nama, atau nomor HP");
-        jTextField4.getDocument().addDocumentListener(new DocumentListener() {
+        InputTeks_SearchingCustomer.setToolTipText("Cari berdasarkan ID, nama, atau nomor HP");
+        InputTeks_SearchingCustomer.getDocument().addDocumentListener(new DocumentListener() {
             public void insertUpdate(DocumentEvent e) { if (koneksiOk) loadTabel(); }
             public void removeUpdate(DocumentEvent e) { if (koneksiOk) loadTabel(); }
             public void changedUpdate(DocumentEvent e) { }
         });
 
         // Tombol Simpan & Batal (di desain belum punya event)
-        jButton5.addActionListener(e -> simpan());
-        jButton6.addActionListener(e -> resetForm());
+        Button_Simpan.addActionListener(e -> simpan());
+        Button_Batal.addActionListener(e -> resetForm());
 
         // Tutup koneksi saat jendela ditutup
         addWindowListener(new WindowAdapter() {
@@ -462,7 +490,7 @@ public class Customer extends javax.swing.JFrame {
     /** Isi JTable dari database. Jika kolom cari terisi, pakai cariCustomer(). */
     private void loadTabel() {
         DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
-        String kata = jTextField4.getText().trim();
+        String kata = InputTeks_SearchingCustomer.getText().trim();
         ResultSet rs = kata.isEmpty()
                 ? dao.tampilSemuaCustomer()
                 : dao.cariCustomer(kata);
@@ -490,21 +518,21 @@ public class Customer extends javax.swing.JFrame {
     private void simpan() {
         if (!koneksiOk) return;
 
-        String nama = jTextField1.getText().trim();
-        String hp = jTextField2.getText().trim();
-        String alamat = jTextField3.getText().trim();
+        String nama = InputTeks_NamaLengkap.getText().trim();
+        String hp = InputTeks_NomorHPWA.getText().trim();
+        String alamat = InputTeks_Alamat.getText().trim();
 
         if (nama.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Nama lengkap wajib diisi.",
                     "Validasi", JOptionPane.WARNING_MESSAGE);
-            jTextField1.requestFocus();
+            InputTeks_NamaLengkap.requestFocus();
             return;
         }
         if (!hp.matches("[0-9]{11,13}")) {
             JOptionPane.showMessageDialog(this,
                     "Nomor HP harus berupa angka saja, dengan panjang 11, 12, atau 13 digit.",
                     "Validasi", JOptionPane.WARNING_MESSAGE);
-            jTextField2.requestFocus();
+            InputTeks_NomorHPWA.requestFocus();
             return;
         }
 
@@ -537,13 +565,13 @@ public class Customer extends javax.swing.JFrame {
             return;
         }
         idDiedit = jTable1.getValueAt(row, 0).toString();
-        jTextField1.setText(jTable1.getValueAt(row, 1).toString());
-        jTextField2.setText(jTable1.getValueAt(row, 2).toString());
-        jTextField3.setText(jTable1.getValueAt(row, 3).toString());
+        InputTeks_NamaLengkap.setText(jTable1.getValueAt(row, 1).toString());
+        InputTeks_NomorHPWA.setText(jTable1.getValueAt(row, 2).toString());
+        InputTeks_Alamat.setText(jTable1.getValueAt(row, 3).toString());
 
-        jButton5.setText("Simpan Perubahan");
+        Button_Simpan.setText("Simpan Perubahan");
         jLabel1.setText("Ubah Customer " + idDiedit);
-        jTextField1.requestFocus();
+        InputTeks_NamaLengkap.requestFocus();
     }
 
     private void hapus() {
@@ -569,11 +597,11 @@ public class Customer extends javax.swing.JFrame {
 
     /** Tombol Batal: kosongkan form dan kembali ke mode tambah. */
     private void resetForm() {
-        jTextField1.setText("");
-        jTextField2.setText("");
-        jTextField3.setText("");
+        InputTeks_NamaLengkap.setText("");
+        InputTeks_NomorHPWA.setText("");
+        InputTeks_Alamat.setText("");
         idDiedit = null;
-        jButton5.setText("Simpan");
+        Button_Simpan.setText("Simpan");
         jLabel1.setText("Tambah Customer Baru");
         jTable1.clearSelection();
     }
@@ -607,12 +635,12 @@ public class Customer extends javax.swing.JFrame {
     }
 
     private void setFormAktif(boolean aktif) {
-        jTextField1.setEnabled(aktif);
-        jTextField2.setEnabled(aktif);
-        jTextField3.setEnabled(aktif);
-        jTextField4.setEnabled(aktif);
-        jButton5.setEnabled(aktif);
-        jButton6.setEnabled(aktif);
+        InputTeks_NamaLengkap.setEnabled(aktif);
+        InputTeks_NomorHPWA.setEnabled(aktif);
+        InputTeks_Alamat.setEnabled(aktif);
+        InputTeks_SearchingCustomer.setEnabled(aktif);
+        Button_Simpan.setEnabled(aktif);
+        Button_Batal.setEnabled(aktif);
     }
         
     public static void main(String args[]) {
@@ -647,12 +675,18 @@ public class Customer extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton2;
-    private javax.swing.JButton jButton3;
-    private javax.swing.JButton jButton4;
-    private javax.swing.JButton jButton5;
-    private javax.swing.JButton jButton6;
+    private javax.swing.JButton Button_Batal;
+    private javax.swing.JButton Button_Customer;
+    private javax.swing.JButton Button_ProdukJasa;
+    private javax.swing.JButton Button_Riwayat;
+    private javax.swing.JButton Button_Simpan;
+    private javax.swing.JButton Button_Transaksi;
+    private javax.swing.JTextField InputTeks_Alamat;
+    private javax.swing.JTextField InputTeks_NamaLengkap;
+    private javax.swing.JTextField InputTeks_NomorHPWA;
+    private javax.swing.JTextField InputTeks_SearchingCustomer;
+    private javax.swing.JLabel TanggaL;
+    private javax.swing.JLabel Waktu;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
@@ -664,10 +698,6 @@ public class Customer extends javax.swing.JFrame {
     private javax.swing.JPanel jPanel4;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JTable jTable1;
-    private javax.swing.JTextField jTextField1;
-    private javax.swing.JTextField jTextField2;
-    private javax.swing.JTextField jTextField3;
-    private javax.swing.JTextField jTextField4;
     private java.awt.Label label2;
     private java.awt.Label label3;
     // End of variables declaration//GEN-END:variables
