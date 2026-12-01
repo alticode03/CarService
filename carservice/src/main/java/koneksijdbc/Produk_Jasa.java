@@ -1,4 +1,4 @@
-package koneksijdbc;
+package koneksidbc;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -8,27 +8,30 @@ public class Produk_Jasa {
 
     public Statement st;
 
+    // Query dasar: join ke Kategori supaya nama kategori ikut tampil
     private static final String SELECT_JOIN =
             "SELECT p.kode, p.id_kategori, k.nama_kategori, p.nama_produk_jasa, "
           + "p.merek, p.harga, p.stok, p.jenis "
           + "FROM Produk_Jasa p JOIN Kategori k ON p.id_kategori = k.id_kategori ";
 
+    // Constructor: menyiapkan koneksi dan menyimpan statement utama ke st
     public Produk_Jasa() {
-        try {
-            this.st = new KoneksiSupabase().conn().createStatement();
-        } catch (SQLException e) {
-            throw new IllegalStateException("Gagal koneksi ke Supabase: " + e.getMessage(), e);
-        }
+        KoneksiJDBC kj = new KoneksiJDBC();
+        kj.config();
+        this.st = kj.stm;
     }
 
+    // Mengamankan tanda kutip tunggal agar query tidak error
     private String esc(String s) {
         return s == null ? "" : s.replace("'", "''");
     }
 
+    // Teks kosong/null disimpan sebagai NULL
     private String txtOrNull(String s) {
         return (s == null || s.trim().isEmpty()) ? "NULL" : "'" + esc(s.trim()) + "'";
     }
 
+    // ===================== CREATE =====================
     public boolean tambahProdukJasa(String kode, int idKategori, String namaProdukJasa,
                                     String merek, int harga, Integer stok, String jenis) {
         try {
@@ -45,7 +48,7 @@ public class Produk_Jasa {
                     + harga + ", " + stokSql + ", '" + jenis + "')";
             return st.executeUpdate(sql) > 0;
         } catch (SQLException e) {
-            if (e.getSQLState() != null && e.getSQLState().equals("23503")) {
+            if (e.getErrorCode() == 1452) { // foreign key gagal
                 System.out.println("Gagal tambah: id_kategori " + idKategori + " tidak ada di tabel Kategori.");
             } else {
                 System.out.println("Gagal tambah produk/jasa: " + e.getMessage());
@@ -54,11 +57,12 @@ public class Produk_Jasa {
         }
     }
 
+    // Membuat kode otomatis: PR001, PR002, ... (Produk) atau JS001, JS002, ... (Jasa)
     public String buatKodeBaru(String jenis) {
         String prefix = jenis.equals("Produk") ? "PR" : "JS";
         try {
             ResultSet rs = st.executeQuery("SELECT MAX(kode) FROM Produk_Jasa "
-                    + "WHERE kode ~ '^" + prefix + "[0-9]{3}$'");
+                    + "WHERE kode REGEXP '^" + prefix + "[0-9]{3}$'");
             int nomor = 1;
             if (rs.next() && rs.getString(1) != null) {
                 nomor = Integer.parseInt(rs.getString(1).substring(2)) + 1;
@@ -71,6 +75,7 @@ public class Produk_Jasa {
         }
     }
 
+    // ===================== READ =====================
     public ResultSet tampilSemua() {
         try {
             return st.executeQuery(SELECT_JOIN + "ORDER BY p.kode");
@@ -89,17 +94,26 @@ public class Produk_Jasa {
         }
     }
 
-    public ResultSet cari(String keyword) {
-        try {
-            String k = esc(keyword);
-            return st.executeQuery(SELECT_JOIN + "WHERE p.nama_produk_jasa LIKE '%" + k
-                    + "%' OR p.merek LIKE '%" + k + "%' ORDER BY p.nama_produk_jasa");
-        } catch (SQLException e) {
-            System.out.println("Gagal cari data: " + e.getMessage());
-            return null;
-        }
+    // Cari berdasarkan semua kolom: kode, nama, kategori, merek, harga, stok, jenis
+public ResultSet cari(String keyword) {
+    try {
+        String like = "LIKE '%" + esc(keyword) + "%'";
+        return st.executeQuery(SELECT_JOIN
+                + "WHERE p.kode " + like
+                + " OR p.nama_produk_jasa " + like
+                + " OR k.nama_kategori " + like
+                + " OR p.merek " + like
+                + " OR CAST(p.harga AS CHAR) " + like
+                + " OR CAST(p.stok AS CHAR) " + like
+                + " OR p.jenis " + like
+                + " ORDER BY p.kode");
+    } catch (SQLException e) {
+        System.out.println("Gagal cari data: " + e.getMessage());
+        return null;
     }
+}
 
+    // Filter berdasarkan jenis: "Produk" atau "Jasa"
     public ResultSet tampilByJenis(String jenis) {
         try {
             return st.executeQuery(SELECT_JOIN + "WHERE p.jenis = '" + esc(jenis)
@@ -110,6 +124,7 @@ public class Produk_Jasa {
         }
     }
 
+    // Filter berdasarkan kategori
     public ResultSet tampilByKategori(int idKategori) {
         try {
             return st.executeQuery(SELECT_JOIN + "WHERE p.id_kategori = " + idKategori
@@ -120,6 +135,7 @@ public class Produk_Jasa {
         }
     }
 
+    // ===================== UPDATE =====================
     public boolean ubahProdukJasa(String kode, int idKategori, String namaProdukJasa,
                                   String merek, int harga, Integer stok, String jenis) {
         try {
@@ -139,7 +155,7 @@ public class Produk_Jasa {
                     + "WHERE kode = '" + esc(kode) + "'";
             return st.executeUpdate(sql) > 0;
         } catch (SQLException e) {
-            if (e.getSQLState() != null && e.getSQLState().equals("23503")) {
+            if (e.getErrorCode() == 1452) {
                 System.out.println("Gagal ubah: id_kategori " + idKategori + " tidak ada di tabel Kategori.");
             } else {
                 System.out.println("Gagal ubah produk/jasa: " + e.getMessage());
@@ -148,6 +164,7 @@ public class Produk_Jasa {
         }
     }
 
+    // Kurangi stok saat transaksi (hanya untuk Produk dan hanya jika stok cukup)
     public boolean kurangiStok(String kode, int jumlah) {
         try {
             String sql = "UPDATE Produk_Jasa SET stok = stok - " + jumlah
@@ -159,12 +176,14 @@ public class Produk_Jasa {
         }
     }
 
+    // ===================== DELETE =====================
     public boolean hapusProdukJasa(String kode) {
         try {
             return st.executeUpdate("DELETE FROM Produk_Jasa WHERE kode = '"
                     + esc(kode) + "'") > 0;
         } catch (SQLException e) {
-            if (e.getSQLState() != null && e.getSQLState().equals("23503")) {
+            // Error 1451 = masih dipakai di Detail_Transaksi (ON DELETE RESTRICT)
+            if (e.getErrorCode() == 1451) {
                 System.out.println("Gagal hapus: " + kode + " sudah dipakai di transaksi.");
             } else {
                 System.out.println("Gagal hapus produk/jasa: " + e.getMessage());
@@ -173,6 +192,8 @@ public class Produk_Jasa {
         }
     }
 
+    // ===================== KATEGORI (pendukung, karena id_kategori adalah FK) =====================
+    // Mengembalikan id_kategori baru (AUTO_INCREMENT), atau -1 jika gagal
     public int tambahKategori(String namaKategori) {
         try {
             st.executeUpdate("INSERT INTO Kategori (nama_kategori) VALUES ('"
