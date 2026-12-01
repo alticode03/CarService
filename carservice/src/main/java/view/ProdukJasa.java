@@ -4,19 +4,46 @@
  */
 package view;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import javax.swing.DefaultComboBoxModel;
+import javax.swing.JOptionPane;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.table.DefaultTableModel;
+import koneksidbc.Produk_Jasa;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import javax.swing.JMenuItem;
+import javax.swing.JPopupMenu;
+import javax.swing.ListSelectionModel;
+import javax.swing.SwingUtilities;
+
 /**
  *
  * @author ASUS
  */
 public class ProdukJasa extends javax.swing.JFrame {
-    
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ProdukJasa.class.getName());
+  
+    private TimeNow tn = new TimeNow();
+    private final Produk_Jasa pj = new Produk_Jasa();
+    // Nama lengkap (koneksidbc.Kategori) dipakai karena di form ada label bernama "Kategori"
+    private final koneksidbc.Kategori kat = new koneksidbc.Kategori();
 
+    private final ArrayList<Integer> idKategori = new ArrayList<>(); // urutannya sama dengan isi combo
+    private static final String TAMBAH_KATEGORI = "+ Tambah kategori baru...";
+    private boolean sedangMuatKategori = false;
+    private int idxSebelumnya = 0;
+    private String kodeDiedit = null;
+    
     /**
      * Creates new form Customer
      */
     public ProdukJasa() {
         initComponents();
+        initLogika();
     }
 
     /**
@@ -57,6 +84,8 @@ public class ProdukJasa extends javax.swing.JFrame {
         Search = new javax.swing.JTextField();
         jScrollPane1 = new javax.swing.JScrollPane();
         jTable1 = new javax.swing.JTable();
+        TanggaL = new javax.swing.JLabel();
+        Waktu = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setFont(new java.awt.Font("Agency FB", 0, 18)); // NOI18N
@@ -296,6 +325,12 @@ public class ProdukJasa extends javax.swing.JFrame {
                 .addContainerGap(56, Short.MAX_VALUE))
         );
 
+        TanggaL.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        TanggaL.setText("Senin, 01-12-2026");
+
+        Waktu.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        Waktu.setText("00:00:00");
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -304,17 +339,28 @@ public class ProdukJasa extends javax.swing.JFrame {
                 .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(42, 42, 42)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addComponent(ManajemenProdukJasa, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(ManajemenProdukJasa, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(Waktu, javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(TanggaL, javax.swing.GroupLayout.Alignment.TRAILING)))
                     .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jPanel4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addGap(0, 103, Short.MAX_VALUE))
+                .addGap(0, 62, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addGroup(layout.createSequentialGroup()
                 .addGap(19, 19, 19)
-                .addComponent(ManajemenProdukJasa, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(ManajemenProdukJasa, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                        .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 18, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(Waktu))
+                        .addComponent(TanggaL)))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(32, 32, 32)
@@ -326,7 +372,7 @@ public class ProdukJasa extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void ButtonCustomerActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ButtonCustomerActionPerformed
-        // TODO add your handling code here:
+   // TODO add your handling code here:
     }//GEN-LAST:event_ButtonCustomerActionPerformed
 
     private void ButtonTransaksiServiceActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ButtonTransaksiServiceActionPerformed
@@ -360,6 +406,347 @@ public class ProdukJasa extends javax.swing.JFrame {
     /**
      * @param args the command line arguments
      */
+    
+     private void initLogika() {
+    tn.startClock(this.TanggaL, this.Waktu);
+
+    // Jenis: hanya 2 pilihan
+    Pilih_Jenis.setModel(new DefaultComboBoxModel<>(new String[]{"Produk", "Jasa"}));
+    Pilih_Jenis.addActionListener(e -> aturStok());
+
+    // Tabel: kolom tidak bisa diedit langsung
+    jTable1.setModel(new DefaultTableModel(
+         new Object[]{"Kode", "Nama Produk/Jasa", "Kategori", "Merek", "Harga", "Stok", "Jenis"}, 0) {
+     @Override
+        public boolean isCellEditable(int row, int col) {
+           return false;
+     }
+    });   // <- blok DefaultTableModel selesai di sini
+
+jTable1.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+pasangMenuKlikKananTabel();
+
+    // Kategori: ambil dari database + opsi tambah kategori baru
+    muatKategori(-1);
+    Pilih_Kategori.addActionListener(e -> {
+        if (sedangMuatKategori) return;
+        Object dipilih = Pilih_Kategori.getSelectedItem();
+        if (TAMBAH_KATEGORI.equals(dipilih)) {
+            tambahKategoriBaru();
+        } else {
+            idxSebelumnya = Pilih_Kategori.getSelectedIndex();
+        }
+    });
+
+    // Tombol
+    ButtonSimpan.addActionListener(e -> simpan());
+    ButtonBatal.addActionListener(e -> bersihkanForm());
+
+    // Pencarian langsung saat mengetik
+    Search.getDocument().addDocumentListener(new DocumentListener() {
+        public void insertUpdate(DocumentEvent e)  { tampilkanData(Search.getText()); }
+        public void removeUpdate(DocumentEvent e)  { tampilkanData(Search.getText()); }
+        public void changedUpdate(DocumentEvent e) { tampilkanData(Search.getText()); }
+    });
+
+    aturStok();
+    tampilkanData(null);
+}
+
+// Stok hanya diisi untuk Produk; Jasa tidak punya stok
+private void aturStok() {
+    boolean produk = "Produk".equals(Pilih_Jenis.getSelectedItem());
+
+    InputStokAwal.setEnabled(produk);
+    InputMerek.setEnabled(produk);
+
+    if (!produk) {
+        InputStokAwal.setText("");
+        InputMerek.setText("");
+    }
+}
+
+// Isi combo kategori dari database. pilihId = id yang ingin langsung terpilih (-1 = yang pertama)
+private void muatKategori(int pilihId) {
+    sedangMuatKategori = true;
+    Pilih_Kategori.removeAllItems();
+    idKategori.clear();
+    try {
+        ResultSet rs = kat.tampil();
+        if (rs != null) {
+            while (rs.next()) {
+                idKategori.add(rs.getInt("id_kategori"));
+                Pilih_Kategori.addItem(rs.getString("nama_kategori"));
+            }
+            rs.close();
+        }
+    } catch (SQLException e) {
+        JOptionPane.showMessageDialog(this, "Gagal memuat kategori: " + e.getMessage());
+    }
+    Pilih_Kategori.addItem(TAMBAH_KATEGORI); // selalu di urutan terakhir
+
+    int idx = idKategori.indexOf(pilihId);
+    Pilih_Kategori.setSelectedIndex(idx >= 0 ? idx : 0);
+    idxSebelumnya = Pilih_Kategori.getSelectedIndex();
+    sedangMuatKategori = false;
+}
+
+private void tambahKategoriBaru() {
+   String nama = JOptionPane.showInputDialog(this,
+        "Nama kategori baru:\n\n"
+      + "PERHATIAN: kategori yang sudah ditambahkan\n"
+      + "tidak bisa diedit atau dihapus.",
+        "Tambah Kategori", JOptionPane.WARNING_MESSAGE);
+
+    // Dibatalkan / kosong -> kembalikan ke pilihan sebelumnya
+    if (nama == null || nama.trim().isEmpty()) {
+        sedangMuatKategori = true;
+        Pilih_Kategori.setSelectedIndex(idxSebelumnya);
+        sedangMuatKategori = false;
+        return;
+    }
+    nama = nama.trim();
+
+    // Cegah kategori ganda
+    for (int i = 0; i < idKategori.size(); i++) {
+        if (Pilih_Kategori.getItemAt(i).equalsIgnoreCase(nama)) {
+            JOptionPane.showMessageDialog(this, "Kategori \"" + nama + "\" sudah ada.");
+            sedangMuatKategori = true;
+            Pilih_Kategori.setSelectedIndex(i);
+            sedangMuatKategori = false;
+            idxSebelumnya = i;
+            return;
+        }
+    }
+    
+    int yakin = JOptionPane.showConfirmDialog(this,
+        "Tambah kategori \"" + nama + "\"?\n"
+      + "Setelah disimpan, kategori tidak bisa diedit atau dihapus.",
+        "Konfirmasi", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+    
+    if (yakin != JOptionPane.YES_OPTION) {
+    sedangMuatKategori = true;
+    Pilih_Kategori.setSelectedIndex(idxSebelumnya);
+    sedangMuatKategori = false;
+    return;
+}
+
+    int idBaru = pj.tambahKategori(nama);
+    if (idBaru == -1) {
+        JOptionPane.showMessageDialog(this, "Gagal menambah kategori.");
+        sedangMuatKategori = true;
+        Pilih_Kategori.setSelectedIndex(idxSebelumnya);
+        sedangMuatKategori = false;
+    } else {
+        muatKategori(idBaru); // muat ulang, kategori baru langsung terpilih
+    }
+}
+
+private void simpan() {
+    String nama = jTextField1.getText().trim();
+    String merek = InputMerek.getText().trim();
+    String jenis = (String) Pilih_Jenis.getSelectedItem();
+    int idx = Pilih_Kategori.getSelectedIndex();
+
+    if (nama.isEmpty()) {
+        JOptionPane.showMessageDialog(this, "Nama produk/jasa wajib diisi.");
+        jTextField1.requestFocus();
+        return;
+    }
+    if (idx < 0 || idx >= idKategori.size()) {
+        JOptionPane.showMessageDialog(this, "Pilih kategori terlebih dahulu (atau tambah kategori baru).");
+        return;
+    }
+
+    int harga;
+    try {
+        harga = Integer.parseInt(InputHarga.getText().trim());
+        if (harga < 0) throw new NumberFormatException();
+    } catch (NumberFormatException e) {
+        JOptionPane.showMessageDialog(this, "Harga harus berupa angka bulat (tidak negatif).");
+        InputHarga.requestFocus();
+        return;
+    }
+
+    Integer stok = null; // Jasa -> NULL
+    if ("Produk".equals(jenis)) {
+        try {
+            stok = Integer.parseInt(InputStokAwal.getText().trim());
+            if (stok < 0) throw new NumberFormatException();
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Stok harus berupa angka bulat (tidak negatif).");
+            InputStokAwal.requestFocus();
+            return;
+        }
+    }
+
+    boolean ok;
+    String pesan;
+    if (kodeDiedit == null) {                       //  mode tambah 
+        String kode = pj.buatKodeBaru(jenis);       // PR001 / JS001, ...
+        if (kode == null) {
+            JOptionPane.showMessageDialog(this, "Gagal membuat kode otomatis.");
+            return;
+        }
+        ok = pj.tambahProdukJasa(kode, idKategori.get(idx), nama, merek, harga, stok, jenis);
+        pesan = jenis + " berhasil disimpan dengan kode " + kode;
+    } else {                                        // mode ubah
+        ok = pj.ubahProdukJasa(kodeDiedit, idKategori.get(idx), nama, merek, harga, stok, jenis);
+        pesan = "Data " + kodeDiedit + " berhasil diperbarui.";
+    }
+
+    if (ok) {
+        JOptionPane.showMessageDialog(this, pesan);
+        bersihkanForm();
+        tampilkanData(Search.getText());
+    } else {
+        JOptionPane.showMessageDialog(this, "Gagal menyimpan data.");
+    }
+}
+
+// Tombol Batal: kosongkan form dan kembali ke mode tambah
+private void bersihkanForm() {
+    kodeDiedit = null;
+    Pilih_Jenis.setEnabled(true);
+    ButtonSimpan.setText("Simpan");
+    TambahProdukJasa.setText("Tambah Produk atau Jasa Service ");
+
+    jTextField1.setText("");
+    InputMerek.setText("");
+    InputHarga.setText("");
+    InputStokAwal.setText("");
+    Pilih_Jenis.setSelectedIndex(0);
+    if (!idKategori.isEmpty()) Pilih_Kategori.setSelectedIndex(0);
+    aturStok();
+    jTable1.clearSelection();
+    jTextField1.requestFocus();
+}
+
+// keyword kosong/null = tampilkan semua
+private void tampilkanData(String keyword) {
+    DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
+    model.setRowCount(0);
+
+    ResultSet rs = (keyword == null || keyword.trim().isEmpty())
+            ? pj.tampilSemua()
+            : pj.cari(keyword.trim());
+    if (rs == null) return;
+
+    try {
+        while (rs.next()) {
+            model.addRow(new Object[]{
+                rs.getString("kode"),
+                rs.getString("nama_produk_jasa"),
+                rs.getString("nama_kategori"),
+                rs.getString("merek"),
+                rs.getInt("harga"),
+                rs.getObject("stok"), // NULL untuk Jasa -> sel kosong
+                rs.getString("jenis")
+            });
+        }
+        rs.close();
+    } catch (SQLException e) {
+        JOptionPane.showMessageDialog(this, "Gagal menampilkan data: " + e.getMessage());
+    }
+}
+
+/** Klik kanan baris = menu Ubah/Hapus, klik ganda = Ubah. */
+private void pasangMenuKlikKananTabel() {
+    JPopupMenu popup = new JPopupMenu();
+    JMenuItem miUbah = new JMenuItem("Ubah");
+    JMenuItem miHapus = new JMenuItem("Hapus");
+    miUbah.addActionListener(e -> mulaiUbah());
+    miHapus.addActionListener(e -> hapus());
+    popup.add(miUbah);
+    popup.add(miHapus);
+
+    jTable1.addMouseListener(new MouseAdapter() {
+        @Override
+        public void mousePressed(MouseEvent e) { tampilPopup(e); }
+
+        @Override
+        public void mouseReleased(MouseEvent e) { tampilPopup(e); }
+
+        @Override
+        public void mouseClicked(MouseEvent e) {
+            if (SwingUtilities.isLeftMouseButton(e) && e.getClickCount() == 2) {
+                mulaiUbah();
+            }
+        }
+
+        private void tampilPopup(MouseEvent e) {
+            if (e.isPopupTrigger()) {
+                int row = jTable1.rowAtPoint(e.getPoint());
+                if (row >= 0) {
+                    jTable1.setRowSelectionInterval(row, row);
+                    popup.show(jTable1, e.getX(), e.getY());
+                }
+            }
+        }
+    });
+}
+
+private String teks(Object o) {
+    return o == null ? "" : o.toString();
+}
+
+/** Pindahkan data baris terpilih ke form (mode ubah). */
+private void mulaiUbah() {
+    int row = jTable1.getSelectedRow();
+    if (row < 0) {
+        JOptionPane.showMessageDialog(this, "Pilih produk/jasa di tabel terlebih dahulu.");
+        return;
+    }
+    kodeDiedit = teks(jTable1.getValueAt(row, 0));
+    String namaKategori = teks(jTable1.getValueAt(row, 2));
+    String jenis = teks(jTable1.getValueAt(row, 6));
+
+    // Jenis dipilih dulu (memicu aturStok), lalu dikunci karena kode PR/JS bergantung padanya
+    Pilih_Jenis.setSelectedItem(jenis);
+    Pilih_Jenis.setEnabled(false);
+
+    jTextField1.setText(teks(jTable1.getValueAt(row, 1)));
+    InputMerek.setText(teks(jTable1.getValueAt(row, 3)));
+    InputHarga.setText(teks(jTable1.getValueAt(row, 4)));
+    InputStokAwal.setText(teks(jTable1.getValueAt(row, 5)));
+
+    // Pilih kategori sesuai nama di tabel
+    for (int i = 0; i < idKategori.size(); i++) {
+        if (Pilih_Kategori.getItemAt(i).equals(namaKategori)) {
+            sedangMuatKategori = true;
+            Pilih_Kategori.setSelectedIndex(i);
+            sedangMuatKategori = false;
+            idxSebelumnya = i;
+            break;
+        }
+    }
+
+    ButtonSimpan.setText("Simpan Perubahan");
+    TambahProdukJasa.setText("Ubah Produk/Jasa " + kodeDiedit);
+    jTextField1.requestFocus();
+}
+
+private void hapus() {
+    int row = jTable1.getSelectedRow();
+    if (row < 0) return;
+    String kode = teks(jTable1.getValueAt(row, 0));
+    String nama = teks(jTable1.getValueAt(row, 1));
+
+    int jawab = JOptionPane.showConfirmDialog(this,
+            "Hapus " + kode + " (" + nama + ")?",
+            "Konfirmasi", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+    if (jawab != JOptionPane.YES_OPTION) return;
+
+    if (pj.hapusProdukJasa(kode)) {
+        if (kode.equals(kodeDiedit)) bersihkanForm();
+        tampilkanData(Search.getText());
+    } else {
+        JOptionPane.showMessageDialog(this,
+                "Gagal menghapus. Data kemungkinan sudah dipakai di transaksi.",
+                "Error", JOptionPane.ERROR_MESSAGE);
+    }
+}
+
     public static void main(String args[]) {
         /* Set the Nimbus look and feel */
         //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
@@ -404,6 +791,8 @@ public class ProdukJasa extends javax.swing.JFrame {
     private javax.swing.JTextField Search;
     private javax.swing.JLabel StokAwal;
     private javax.swing.JLabel TambahProdukJasa;
+    private javax.swing.JLabel TanggaL;
+    private javax.swing.JLabel Waktu;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
